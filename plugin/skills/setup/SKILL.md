@@ -21,7 +21,8 @@ metadata:
 | `{skills-dir}/markdown-memory/SKILL.md` | `assets/skills/markdown-memory/SKILL.md`                                                     |
 | `{skills-dir}/markdown-inbox/SKILL.md`  | `assets/skills/markdown-inbox/SKILL.md`                                                      |
 | `{skills-dir}/markdown-issues/SKILL.md` | `assets/skills/markdown-issues/SKILL.md`                                                     |
-| `{skills-dir}/github-issues/SKILL.md`   | `assets/skills/github-issues/SKILL.md` ← replaces markdown issues if GitHub backend selected |
+| `{skills-dir}/github-issues/SKILL.md`   | `assets/skills/github-issues/SKILL.md` ← replaces markdown issues if GitHub backend selected  |
+| `{skills-dir}/backlog-md/SKILL.md`      | `assets/skills/backlog-md/SKILL.md` ← replaces markdown issues if Backlog.md backend selected |
 | `{agents-dir}/{name}.agent.md`          | `assets/agents/{orchestrator\|builder\|advisor\|scribe}.agent.md`                            |
 
 **When editing the routing skill:** also update the asset. The routing skill's frontmatter has
@@ -220,13 +221,14 @@ After scaffolding the team, ask which persistence components to install.
 
 **Markdown is the default** — no tools required, covers all three concerns (memory, issues, inbox). Choose a different backend only if you have a specific reason:
 
-| Backend           | Replaces             | Requires          | Use when                                 |
-| ----------------- | -------------------- | ----------------- | ---------------------------------------- |
-| **Markdown**      | — (is the default)   | nothing           | Always works; start here                 |
-| **Beads**         | All of markdown      | `bd` CLI v0.47.0+ | You want cross-clone sync via Dolt       |
-| **GitHub Issues** | Markdown issues only | `gh` CLI          | Your team already lives in GitHub Issues |
+| Backend           | Replaces             | Requires          | Use when                                                      |
+| ----------------- | -------------------- | ----------------- | ------------------------------------------------------------- |
+| **Markdown**      | — (is the default)   | nothing           | Always works; start here                                      |
+| **Beads**         | All of markdown      | `bd` CLI v0.47.0+ | You want cross-clone sync via Dolt                            |
+| **GitHub Issues** | Markdown issues only | `gh` CLI          | Your team already lives in GitHub Issues                      |
+| **Backlog.md**    | Markdown issues only | `backlog` CLI     | You want Kanban board + browser UI + CLI/MCP task management  |
 
-> GitHub Issues replaces issues only — always pair it with markdown memory + inbox (Step 5A).
+> GitHub Issues and Backlog.md replace issues only — always pair either with markdown memory + inbox (Step 5A).
 
 ### Step 5A: Markdown Components (Default)
 
@@ -330,6 +332,31 @@ If yes:
 
 - Copies `github-issues/SKILL.md` with repo slug baked in (replaces any markdown issues skill)
 
+### Step 5D: Backlog.md (Replaces markdown issues only)
+
+> Do you want to use Backlog.md for task tracking?
+> Backlog.md replaces the issues component only — memory and inbox still use markdown.
+> Always pair with Step 5A memory + inbox.
+> Requires `backlog` CLI (`npm i -g backlog.md` or `brew install backlog-md`).
+
+If yes:
+
+1. **Verify prerequisites**: `backlog --version` must succeed
+2. **Initialize** (if not already done): offer to run `backlog init` for the user
+   - Running `backlog init` creates the `backlog/` directory, config file, and optionally
+     adds CLI instruction files (AGENTS.md, CLAUDE.md) to the repo
+   - The init wizard asks for project name, backlog folder location, and AI integration mode
+   - Recommend **CLI commands** integration (creates instruction files); MCP is also available
+     for agents that support it
+3. **Install the skill**:
+   - Prompt for **where skills live** — default `.github/skills`
+   - Copy `assets/skills/backlog-md/SKILL.md` → `{skills-dir}/backlog-md/SKILL.md`
+   - The skill has no project-specific variables; it is copied as-is
+
+> **Web UI**: `backlog browser` launches a Kanban board in the browser on port 6420.
+> **MCP**: After `backlog init`, agents that support MCP can connect via `backlog mcp start`
+> and read the workflow resource at `backlog://docs/task-workflow`.
+
 ### Running the Scripts
 
 Step 5 is implemented via scripts in `setup/scripts/`:
@@ -338,6 +365,7 @@ Step 5 is implemented via scripts in `setup/scripts/`:
 | ------------------------------------------ | ----------------------------------------- |
 | `setup-markdown.sh` / `setup-markdown.ps1` | Markdown components (memory/issues/inbox) |
 | `setup-github.sh` / `setup-github.ps1`     | GitHub Issues backend                     |
+| `setup-backlog.sh` / `setup-backlog.ps1`   | Backlog.md backend                        |
 
 **Unix / macOS / WSL:**
 
@@ -387,6 +415,10 @@ AGENTS.md                                  ← constitutional rules (if absent)
 
 # From Step 5C (GitHub Issues — replaces markdown issues only; Step 5A memory + inbox required):
 {skills-dir}/github-issues/SKILL.md        ← GitHub-backed, repo slug baked in
+
+# From Step 5D (Backlog.md — replaces markdown issues only; Step 5A memory + inbox required):
+{skills-dir}/backlog-md/SKILL.md           ← Backlog.md CLI/MCP backend
+backlog/                                   ← created by backlog init (tasks, config)
 ```
 
 ---
