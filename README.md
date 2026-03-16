@@ -143,7 +143,7 @@ When it's done you'll have:
 
 - `.github/agents/` populated with your team
 - `.github/skills/routing/SKILL.md` with your roster and routing rules
-- Optionally: beads (bd) for persistent issue tracking, or `.github/skills/markdown-memory/`, `github-issues/`, `markdown-inbox/` for markdown-based components
+- Optionally: beads (bd) for persistent issue tracking, or `.github/skills/markdown-memory/`, `github-issues/`, `backlog-md/`, `markdown-inbox/` for markdown-based components
 
 To verify: check `.github/agents/` for agent files and `.github/skills/routing/SKILL.md` for your team roster.
 
@@ -188,10 +188,11 @@ These skills are copied into your repo by `/guild:setup`. Once installed, they b
 
 | File / Directory                  | Installed by              |
 | --------------------------------- | ------------------------- |
-| `.github/skills/markdown-memory/` | `/guild:setup` (markdown) |
-| `.github/skills/github-issues/`   | `/guild:setup` (github)   |
-| `.github/skills/markdown-inbox/`  | `/guild:setup` (markdown) |
-| `.github/skills/beads/`           | `/guild:setup` (beads)    |
+| `.github/skills/markdown-memory/` | `/guild:setup` (markdown)  |
+| `.github/skills/github-issues/`   | `/guild:setup` (github)    |
+| `.github/skills/backlog-md/`      | `/guild:setup` (backlog)   |
+| `.github/skills/markdown-inbox/`  | `/guild:setup` (markdown)  |
+| `.github/skills/beads/`           | `/guild:setup` (beads)     |
 
 They also power this repo's self-managing team. If you need to customise how memory, tasks, or inbox work for your project, these are the files to edit.
 
@@ -217,6 +218,7 @@ plugin/
           scribe.agent.md
         skills/
           beads/
+          backlog-md/
           github-issues/
           markdown-inbox/
           markdown-issues/
@@ -225,6 +227,8 @@ plugin/
       scripts/
         setup-markdown.sh
         setup-markdown.ps1
+        setup-backlog.sh
+        setup-backlog.ps1
         setup-github.sh
         setup-github.ps1
     train-agent/
@@ -277,6 +281,7 @@ Start with markdown. It works immediately — no tools to install, no accounts t
 | **Markdown**      | Memory, issues, inbox                   | nothing           |
 | **Beads**         | All of the above + cross-clone sync     | `bd` CLI v0.47.0+ |
 | **GitHub Issues** | Issues only (pair with markdown memory) | `gh` CLI          |
+| **Backlog.md**    | Issues only (pair with markdown memory) | `backlog` CLI     |
 
 ### Markdown (Default — start here)
 
@@ -321,6 +326,23 @@ GitHub Issues replaces the **issues component only** — it has no equivalent fo
 - Markdown inbox still handles agent-to-agent messaging
 
 During `/guild:setup`, select GitHub Issues in Step 5C **and** memory + inbox from Step 5A. The two install in parallel and do not conflict.
+
+### Backlog.md (Replaces markdown issues only)
+
+[Backlog.md](https://github.com/MrLesk/Backlog.md) is a Markdown-native task manager with a terminal Kanban board and browser UI. Tasks are plain `.md` files in a `backlog/` directory; the CLI manages status, dependencies, acceptance criteria, and board views.
+
+```sh
+npm i -g backlog.md       # or: brew install backlog-md
+
+backlog task list --plain # see all tasks
+backlog task create "Title" -d "What to do" --ac "Acceptance criteria"
+backlog board             # terminal Kanban
+backlog browser           # browser UI on port 6420
+```
+
+Like GitHub Issues, it replaces the **issues component only** — pair it with markdown memory + inbox. During `/guild:setup`, select Backlog.md in Step 5D **and** memory + inbox from Step 5A.
+
+Also supports MCP: `backlog init` can auto-configure Claude Code, Cursor, Codex, and Gemini CLI with a native MCP connector so agents interact with tasks via MCP tools instead of CLI commands.
 
 ---
 
